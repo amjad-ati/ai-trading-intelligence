@@ -1,0 +1,21 @@
+import puppeteer from 'puppeteer-core';
+const B='https://ai-trading-intelligence-ten.vercel.app';
+const b = await puppeteer.launch({ executablePath:'/usr/bin/google-chrome', headless:'new', args:['--no-sandbox','--disable-dev-shm-usage'] });
+const p = await b.newPage();
+await p.setViewport({width:1440,height:1000});
+await p.goto(B+'/login/', {waitUntil:'networkidle2', timeout:60000});
+await new Promise(r=>setTimeout(r,1500));
+await p.type('#email','demo@ati.local',{delay:12});
+await p.type('#password','Demo#2026',{delay:12});
+await Promise.all([p.waitForNavigation({waitUntil:'networkidle2',timeout:60000}).catch(()=>{}), p.click('button[type=submit]')]);
+await new Promise(r=>setTimeout(r,4000));
+await p.goto(B+'/portfolio/',{waitUntil:'networkidle2',timeout:60000});
+await new Promise(r=>setTimeout(r,3000));
+await p.screenshot({path:'/downloads/ati/live/v6-portfolio.png', fullPage:true});
+// مرّر الماوس على منتصف المنحنى لإظهار التلميح
+const box = await p.evaluate(()=>{const s=document.querySelector('svg'); const r=s.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height};});
+await p.mouse.move(box.x + box.w*0.55, box.y + box.h*0.5);
+await new Promise(r=>setTimeout(r,800));
+await p.screenshot({path:'/downloads/ati/live/v6-portfolio-hover.png', clip:{x:box.x-10,y:box.y-40,width:box.w+20,height:box.h+60}});
+console.log('shots ok');
+await b.close();

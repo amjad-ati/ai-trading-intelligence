@@ -5,9 +5,10 @@ import { useCallback, useEffect, useState } from "react";
 import { ApiError, fmtMoney, fmtNum, fmtPct, get, post } from "@/lib/api";
 import { getLang, t } from "@/lib/i18n";
 import { Badge, Card, Empty, ErrorBox, Loading, Sparkline, Stat, Table } from "@/components/ui";
+import EquityChart from "@/components/EquityChart";
 
 type Position = { id: string; symbol: string; sector: string; quantity: number; avg_price: number; market_price: number; unrealized_pnl: number; stop_price: number | null; target_price: number | null };
-type Portfolio = { equity: number; cash: number; market_value: number; unrealized_pnl: number; realized_pnl_today: number; exposure_pct: number; drawdown_pct: number; open_positions: Position[]; open_positions_count: number; is_paper: boolean };
+type Portfolio = { capital_allocated: number; equity: number; cash: number; market_value: number; unrealized_pnl: number; realized_pnl_today: number; exposure_pct: number; drawdown_pct: number; open_positions: Position[]; open_positions_count: number; is_paper: boolean };
 type Metrics = Record<string, number | string | null>;
 type Trade = { id: string; symbol: string; quantity: number; entry_price: number; exit_price: number; pnl: number; pnl_pct: number; closed_at: string; exit_reason: string | null };
 
@@ -70,7 +71,7 @@ export default function PortfolioPage() {
       </div>
 
       <Card title="منحنى حقوق الملكية (لقطات)">
-        <Sparkline values={snaps.map((s) => s.equity)} height={70} />
+        <EquityChart snapshots={snaps} base={pf.capital_allocated} />
         <div className="mt-1 text-[11px] text-slate-500">عدد اللقطات: {snaps.length} — تُسجَّل في كل دورة تداول.</div>
       </Card>
 
