@@ -188,9 +188,14 @@ class TradingOrchestrator:
                 )
                 self._record_agent(cycle, risk_res, s, {"symbol": cand["symbol"]})
 
-                signal = Signal(
-                    user_id=user.id,
-                    cycle_id=cycle.id,
+                # إشارة واحدة لكل رمز: لو فيه إشارة سارية لنفس الرمز، نحدّثها بدل ما نضيف صفًا جديدًا
+                existing = (
+                    self.db.query(Signal)
+                    .filter(Signal.user_id == user.id, Signal.symbol == cand["symbol"], Signal.status == "new")
+                    .order_by(Signal.created_at.desc())
+                    .first()
+                )
+                signal = existing or Signal(user_id=user.id, cycle_id=cycle.id,
                     symbol=cand["symbol"],
                     company_name=cand["company_name"],
                     side="BUY",
@@ -211,6 +216,19 @@ class TradingOrchestrator:
                     mode=cycle.mode,
                     data_source=self.provider.meta.code.upper() + ("_MOCK" if self.provider.meta.is_synthetic else ""),
                 )
+                if existing is not None:
+                    signal.cycle_id = cycle.id
+                    signal.current_price = cand["current_price"]
+                    signal.entry_price = cand["entry_price"]
+                    signal.stop_loss = cand["stop_loss"]
+                    signal.targets = cand["targets"]
+                    signal.risk_reward = cand["risk_reward"]
+                    signal.confidence = round(decision["score"], 2)
+                    signal.quality_score = round(decision["score"], 2)
+                    signal.reasons = decision["supporting"]
+                    signal.reasons_opposing = decision["opposing"]
+                    signal.mode = cycle.mode
+                    signal.status = "new"
                 self.db.add(signal)
                 self.db.flush()
                 self.db.add(

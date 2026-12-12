@@ -138,10 +138,21 @@ def cycle_detail(cycle_id: str, db: Session = Depends(get_db), user: User = Depe
 
 @router.get("/signals")
 def list_signals(status_filter: str | None = None, limit: int = Query(default=50, le=200),
+                 latest_cycle_only: bool = True,
                  db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     q = db.query(Signal).filter(Signal.user_id == user.id)
     if status_filter:
         q = q.filter(Signal.status == status_filter)
+    if latest_cycle_only:
+        last = (
+            db.query(Signal.cycle_id)
+            .filter(Signal.user_id == user.id)
+            .order_by(Signal.created_at.desc())
+            .limit(1)
+            .scalar()
+        )
+        if last:
+            q = q.filter(Signal.cycle_id == last)
     rows = q.order_by(Signal.quality_score.desc(), Signal.created_at.desc()).limit(limit).all()
     return {"signals": [signal_dict(s, s.decision, s.risk) for s in rows]}
 

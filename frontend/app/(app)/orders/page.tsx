@@ -67,7 +67,7 @@ export default function OrdersPage() {
           <Table head={["الأمر", text.symbol, "الكمية", "السعر", "الرسوم", "الوقت"]}>
             {executions.map((e) => (
               <tr key={e.id}>
-                <td className="text-slate-500">{e.order_id.slice(0, 12)}…</td>
+                <td className="text-slate-500">{e.order_id.slice(0, 4) + e.order_id.slice(4, 12)}</td>
                 <td className="text-slate-400">{orders.find((o) => o.id === e.order_id)?.symbol ?? "—"}</td>
                 <td className="tabular-nums">{e.quantity}</td>
                 <td className="tabular-nums">{fmtNum(e.price)}</td>

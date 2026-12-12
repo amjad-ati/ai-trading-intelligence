@@ -102,7 +102,7 @@ export default function SignalsPage() {
                       {s.risk?.verdict ?? "—"}
                     </Badge>
                   </td>
-                  <td className="tabular-nums">{s.risk?.approved_quantity ?? 0}</td>
+                  <td className="tabular-nums">{s.risk?.approved_quantity ? fmtNum(s.risk.approved_quantity, 0) : "—"}</td>
                   <td className="tabular-nums">{fmtNum(s.entry_price)}</td>
                   <td className="tabular-nums">{fmtNum(s.stop_loss)}</td>
                   <td className="tabular-nums">{s.targets.map((x) => fmtNum(x)).join(" / ")}</td>
