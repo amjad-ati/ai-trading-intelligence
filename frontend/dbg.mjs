@@ -1,0 +1,16 @@
+import puppeteer from 'puppeteer-core';
+const B='https://ai-trading-intelligence-ten.vercel.app';
+const b = await puppeteer.launch({ executablePath:'/usr/bin/google-chrome', headless:'new', args:['--no-sandbox','--disable-dev-shm-usage'] });
+const p = await b.newPage();
+p.on('console', m => console.log('CONSOLE:', m.type(), m.text().slice(0,200)));
+p.on('requestfailed', r => console.log('REQFAIL:', r.url().slice(0,120), r.failure()?.errorText));
+p.on('response', async r => { if (r.url().includes('/api/')) console.log('API:', r.status(), r.url().slice(0,120)); });
+await p.goto(B+'/login/', {waitUntil:'networkidle2', timeout:60000});
+await new Promise(r=>setTimeout(r,1500));
+await p.type('#email','admin@ati.local',{delay:10});
+await p.type('#password','123456789',{delay:10});
+await p.click('button[type=submit]');
+await new Promise(r=>setTimeout(r,6000));
+console.log('URL:', p.url());
+console.log('TEXT:', (await p.evaluate(()=>document.body.innerText)).replace(/\s+/g,' ').slice(0,400));
+await b.close();

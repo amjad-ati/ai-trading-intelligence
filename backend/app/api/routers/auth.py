@@ -20,6 +20,7 @@ from ...security import (
     rotate_refresh_token,
     verify_password,
 )
+from ...engines.paper import PaperTradingEngine
 from ...services import ensure_risk_profile, ensure_subscription
 from ...utils import utcnow
 
@@ -58,10 +59,54 @@ def register(payload: RegisterIn, request: Request, db: Session = Depends(get_db
     return out
 
 
+def _env_login(db: Session, email: str, password: str, ip: str | None):
+    """دخول بالحسابات المعرَّفة في متغيرات البيئة.
+
+    يضمن أن الدخول يعمل على أي نسخة (instance) حتى لو قاعدتها فارغة أو مؤقتة:
+    يتحقق من البيانات في البيئة أولًا، ثم ينشئ/يزامن صف المستخدم في قاعدة هذه النسخة.
+    """
+    candidates = [
+        ((settings.admin_email or "").lower(), settings.admin_password, "admin", "مدير النظام"),
+        ((settings.demo_email or "").lower(), settings.demo_password, "trader", "حساب تجريبي"),
+    ]
+    for env_email, env_password, role, full_name in candidates:
+        if env_email and env_password and email == env_email and password == env_password:
+            user = db.query(User).filter(User.email == email).first()
+            if user is None:
+                user = User(
+                    email=email,
+                    password_hash=hash_password(password),
+                    full_name=full_name,
+                    role=role,
+                    locale="ar",
+                )
+                db.add(user)
+                db.flush()
+            user.is_active = True
+            user.failed_login_count = 0
+            user.locked_until = None
+            user.last_login_at = utcnow()
+            ensure_subscription(db, user)
+            ensure_risk_profile(db, user)
+            try:
+                PaperTradingEngine(db).ensure_account(user)
+            except Exception:  # pragma: no cover - لا يُفشل الدخول بسبب تهيئة الحساب
+                pass
+            audit(db, actor=f"user:{user.id}", action="auth.login", user_id=user.id,
+                  entity="user", entity_id=user.id, ip=ip)
+            out = _tokens(db, user)
+            db.commit()
+            return out
+    return None
+
+
 @router.post("/login", response_model=TokenOut)
 def login(payload: LoginIn, request: Request, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.email == payload.email.lower()).first()
     ip = request.client.host if request.client else None
+    env_result = _env_login(db, payload.email.lower(), payload.password, ip)
+    if env_result is not None:
+        return env_result
+    user = db.query(User).filter(User.email == payload.email.lower()).first()
     if not user:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "بيانات الدخول غير صحيحة")
     if user.locked_until and user.locked_until > utcnow():

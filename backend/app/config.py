@@ -27,6 +27,11 @@ class Settings:
     refresh_token_days: int = int(_env("ATI_REFRESH_TOKEN_DAYS", "14"))
     # مفتاح تشفير أسرار الوسطاء (Fernet). في الإنتاج يجب أن يأتي من مدير أسرار.
     secrets_key: str = _env("ATI_SECRETS_KEY", "")
+    # حسابات الدخول الأساسية (تُقرأ من البيئة) — تُقبل حتى لو قاعدة البيانات جديدة/مؤقتة
+    admin_email: str = _env("ATI_ADMIN_EMAIL", "admin@ati.local")
+    admin_password: str = _env("ATI_ADMIN_PASSWORD", "")
+    demo_email: str = _env("ATI_DEMO_EMAIL", "demo@ati.local")
+    demo_password: str = _env("ATI_DEMO_PASSWORD", "")
     # حماية أساسية
     max_login_attempts: int = int(_env("ATI_MAX_LOGIN_ATTEMPTS", "10"))
     login_lock_minutes: int = int(_env("ATI_LOGIN_LOCK_MINUTES", "15"))
