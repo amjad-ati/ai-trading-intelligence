@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { ApiError, fmtMoney, fmtNum, get, patch, post, put } from "@/lib/api";
 import { Badge, Card, Empty, ErrorBox, Loading, Table } from "@/components/ui";
+import { normalizeNumber } from "@/components/NumberInput";
 
 type Overview = {
   users: number;
@@ -195,9 +196,9 @@ export default function AdminPage() {
                 <td>
                   <input
                     className="input !w-24 !py-1 !text-xs"
-                    type="number"
-                    defaultValue={p.price_monthly}
-                    onBlur={(e) => updatePrice(p.code, Number(e.target.value))}
+                    type="text"
+                    defaultValue={String(p.price_monthly)}
+                    onBlur={(e) => updatePrice(p.code, Number(normalizeNumber(e.target.value)))}
                   />
                 </td>
               </tr>

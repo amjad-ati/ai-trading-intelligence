@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ApiError, get, post, put } from "@/lib/api";
 import { getLang, t } from "@/lib/i18n";
 import { Badge, Card, ErrorBox, Loading } from "@/components/ui";
+import NumberInput from "@/components/NumberInput";
 
 type Profile = {
   capital_allocated: number;
@@ -145,13 +146,11 @@ export default function RiskPage() {
           {FIELDS.map((f) => (
             <div key={f.key}>
               <label className="label" htmlFor={String(f.key)}>{f.label}</label>
-              <input
+              <NumberInput
                 id={String(f.key)}
-                className="input tabular-nums"
-                type="number"
                 step={f.step ?? "1"}
                 value={String(form[f.key] ?? "")}
-                onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+                onChange={(v) => setForm({ ...form, [f.key]: v })}
               />
             </div>
           ))}
