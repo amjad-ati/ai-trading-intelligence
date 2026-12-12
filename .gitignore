@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.db
+*.sqlite3
+.ati_dev_secret.key
+.env
+node_modules/
+.next/
+frontend/out/
+.DS_Store
