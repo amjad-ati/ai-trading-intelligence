@@ -91,23 +91,4 @@ export const put = <T,>(path: string, body: unknown) =>
 export const patch = <T,>(path: string, body: unknown) =>
   api<T>(path, { method: "PATCH", body: JSON.stringify(body) });
 
-export function fmtMoney(value: number | null | undefined, currency = "ر.س") {
-  if (value === null || value === undefined || Number.isNaN(value)) return "—";
-  return `${value.toLocaleString("ar-EG", { maximumFractionDigits: 2 })} ${currency}`;
-}
-
-export function fmtPct(value: number | null | undefined) {
-  if (value === null || value === undefined || Number.isNaN(value)) return "—";
-  const sign = value > 0 ? "+" : "";
-  return `${sign}${value.toFixed(2)}%`;
-}
-
-export function fmtNum(value: number | null | undefined, digits = 2) {
-  if (value === null || value === undefined || Number.isNaN(value)) return "—";
-  return value.toLocaleString("ar-EG", { maximumFractionDigits: digits });
-}
-
-export function fmtDate(value?: string | null) {
-  if (!value) return "—";
-  return new Date(value).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" });
-}
+export { fmtMoney, fmtNum, fmtPct, fmtInt, fmtDate, fmtDateTime, toArabicDigits } from "./format";

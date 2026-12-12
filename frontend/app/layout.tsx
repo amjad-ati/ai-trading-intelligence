@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import BrandFooter from "@/components/BrandFooter";
+import ArabicDigits from "@/components/ArabicDigits";
 
 export const metadata: Metadata = {
   title: "AI Trading Intelligence",
@@ -12,6 +13,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ar" dir="rtl" className="dark">
       <body>
         {children}
+        <ArabicDigits />
         <BrandFooter />
       </body>
     </html>
