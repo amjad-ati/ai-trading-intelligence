@@ -44,7 +44,22 @@ class PaperTradingEngine:
             .first()
         )
         if account:
-            if not self.adapter.verify_account(self._adapter_ref(user.id)):
+            ref = self._adapter_ref(user.id)
+            open_positions = (
+                self.db.query(Position)
+                .filter(Position.user_id == user.id, Position.status == "open")
+                .all()
+            )
+            payload = [
+                {"symbol": pos.symbol, "quantity": pos.quantity, "avg_price": pos.avg_price,
+                 "market_price": pos.market_price}
+                for pos in open_positions
+            ]
+            hydrate = getattr(self.adapter, "hydrate", None)
+            if callable(hydrate):
+                # كل نسخة (instance) بتبدأ بذاكرة فاضية؛ نزامنها مع قاعدة البيانات قبل أي أمر
+                hydrate(ref, account.cash_balance, payload)
+            elif not self.adapter.verify_account(ref):
                 self.adapter.connect_account(
                     {"api_key": f"paper-{user.id}", "initial_cash": account.cash_balance}, label=account.label
                 )

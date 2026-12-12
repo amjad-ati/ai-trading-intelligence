@@ -48,6 +48,7 @@ export default function NumberInput({ id, value, onChange, step = "1", className
       type="text"
       inputMode="decimal"
       dir="ltr"
+      style={{ textAlign: "right" }}
       disabled={disabled}
       value={shown}
       onFocus={() => {

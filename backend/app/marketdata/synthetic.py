@@ -98,15 +98,21 @@ class SyntheticProvider(MarketDataProvider):
     def quote(self, symbol: str) -> Quote:
         bars = self._series(symbol)
         last, prev = bars[-1], bars[-2]
-        change = (last.close - prev.close) / prev.close * 100 if prev.close else 0.0
-        spread = max(0.01, last.close * 0.0004)
+        # مكوّن لحظي: يجعل السعر يتحرك خلال الجلسة بدل ما يكون ثابتًا بين الدورات.
+        # حتمي بالنسبة للوقت (نفس اللحظة = نفس السعر) وضمن نطاق ±٠٫٨٪ من إغلاق اليوم.
+        phase = (_seed(symbol) % 628) / 100.0
+        seconds = datetime.utcnow().hour * 3600 + datetime.utcnow().minute * 60 + datetime.utcnow().second
+        intraday = 0.008 * math.sin(seconds / 115.0 + phase)
+        live_price = round(last.close * (1 + intraday), 2)
+        change = (live_price - prev.close) / prev.close * 100 if prev.close else 0.0
+        spread = max(0.01, live_price * 0.0004)
         return Quote(
             symbol=symbol,
-            price=last.close,
+            price=live_price,
             change_pct=round(change, 2),
             volume=last.volume,
-            bid=round(last.close - spread / 2, 2),
-            ask=round(last.close + spread / 2, 2),
+            bid=round(live_price - spread / 2, 2),
+            ask=round(live_price + spread / 2, 2),
             ts=last.ts,
             source=self.meta.code,
             meta={"is_synthetic": True, "license_status": "synthetic"},

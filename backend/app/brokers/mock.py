@@ -54,6 +54,34 @@ class MockBrokerAdapter(BrokerAdapter):
             "verified": True,
         }
 
+    def hydrate(self, account_ref: str, cash: float, positions: list[dict]) -> None:
+        """يزامن ذاكرة الوسيط مع قاعدة البيانات (مهم في التشغيل بلا حالة/serverless)."""
+        with self._lock:
+            acct = self._accounts.get(account_ref)
+            if acct is None:
+                acct = {
+                    "account_ref": account_ref,
+                    "label": "حساب تداول ورقي",
+                    "cash": float(cash),
+                    "positions": {},
+                    "created_at": datetime.utcnow().isoformat(),
+                    "connected": True,
+                }
+                self._accounts[account_ref] = acct
+            acct["cash"] = float(cash)
+            acct["connected"] = True
+            acct["positions"] = {}
+            for p in positions:
+                qty = int(p.get("quantity", 0) or 0)
+                if qty <= 0:
+                    continue
+                acct["positions"][p["symbol"]] = {
+                    "symbol": p["symbol"],
+                    "quantity": qty,
+                    "avg_price": float(p.get("avg_price", 0.0) or 0.0),
+                    "market_price": float(p.get("market_price", p.get("avg_price", 0.0)) or 0.0),
+                }
+
     def _acct(self, account_ref: str) -> dict:
         acct = self._accounts.get(account_ref)
         if not acct or not acct.get("connected"):
