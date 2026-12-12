@@ -77,3 +77,42 @@ table.data td {
   background: rgba(255, 255, 255, 0.15);
   border-radius: 8px;
 }
+
+/* ==== هوية ثريا الصحراء ==== */
+.brand-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 18px;
+  animation: brandRise 700ms ease-out both;
+}
+.brand-name {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #e8c979;
+  text-shadow: 0 1px 12px rgba(232, 201, 121, 0.25);
+  background: linear-gradient(100deg, #c9a24d 0%, #f3dda2 35%, #fff6dd 50%, #f3dda2 65%, #c9a24d 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.brand-sub {
+  font-size: 0.8rem;
+  color: #9c8f74;
+}
+.shimmer { animation: shimmerSweep 7s linear infinite; }
+@keyframes shimmerSweep {
+  0% { background-position: 150% 0; }
+  100% { background-position: -50% 0; }
+}
+@keyframes brandRise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-hero, .shimmer { animation: none !important; }
+  .brand-name { background: none; -webkit-text-fill-color: #e8c979; color: #e8c979; }
+}

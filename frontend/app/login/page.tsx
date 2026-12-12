@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { ApiError, post, setSession, type User } from "@/lib/api";
+import BrandHero from "@/components/BrandHero";
 import { ErrorBox } from "@/components/ui";
 
 type LoginResponse = { access_token: string; refresh_token: string; user: User };
@@ -34,6 +35,7 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center p-6">
       <div className="w-full max-w-md">
+        <BrandHero />
         <div className="card">
           <div className="mb-1 text-xl font-semibold text-emerald-400">AI Trading Intelligence</div>
           <p className="mb-4 text-xs leading-6 text-slate-400">

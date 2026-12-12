@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import BrandFooter from "@/components/BrandFooter";
 
 export const metadata: Metadata = {
   title: "AI Trading Intelligence",
@@ -9,7 +10,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ar" dir="rtl" className="dark">
-      <body>{children}</body>
+      <body>
+        {children}
+        <BrandFooter />
+      </body>
     </html>
   );
 }
