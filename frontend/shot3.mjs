@@ -1,0 +1,15 @@
+import puppeteer from 'puppeteer-core';
+const B='https://ai-trading-intelligence-ten.vercel.app';
+const b = await puppeteer.launch({ executablePath:'/usr/bin/google-chrome', headless:'new', args:['--no-sandbox','--disable-dev-shm-usage'] });
+const p = await b.newPage();
+await p.setViewport({width:1440,height:900});
+await p.goto(B+'/login/', {waitUntil:'networkidle2', timeout:60000});
+await new Promise(r=>setTimeout(r,2000));
+await p.screenshot({path:'/downloads/ati/live/brand-login.png', fullPage:false});
+await p.type('#email','admin@ati.local',{delay:15});
+await p.type('#password','123456789',{delay:15});
+await Promise.all([p.waitForNavigation({waitUntil:'networkidle2',timeout:60000}).catch(()=>{}), p.click('button[type=submit]')]);
+await new Promise(r=>setTimeout(r,5000));
+console.log('url after login:', p.url());
+await p.screenshot({path:'/downloads/ati/live/brand-header.png', fullPage:false});
+await b.close();

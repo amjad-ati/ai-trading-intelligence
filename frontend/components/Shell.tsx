@@ -58,6 +58,11 @@ export default function Shell({ children }: { children: ReactNode }) {
       <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 overflow-x-hidden p-4 xl:flex-row">
         <aside className="w-full xl:w-60 xl:shrink-0">
           <div className="card">
+            <div className="mb-2 flex items-center gap-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/thurya-mark-official.svg" alt="شعار ثريا الصحراء" style={{ height: 32, width: 32 }} />
+              <span className="brand-name-sm shimmer">ثريا الصحراء</span>
+            </div>
             <div className="text-sm font-semibold text-emerald-400">{text.appName}</div>
             <div className="mt-1 text-[11px] leading-5 text-slate-400">{text.tagline}</div>
             <div className="mt-3 flex flex-wrap gap-1">

@@ -116,3 +116,14 @@ table.data td {
   .brand-hero, .shimmer { animation: none !important; }
   .brand-name { background: none; -webkit-text-fill-color: #e8c979; color: #e8c979; }
 }
+.brand-name-sm {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #e8c979;
+  background: linear-gradient(100deg, #c9a24d 0%, #f3dda2 35%, #fff6dd 50%, #f3dda2 65%, #c9a24d 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.brand-hero img { filter: drop-shadow(0 6px 18px rgba(0,0,0,0.45)); }

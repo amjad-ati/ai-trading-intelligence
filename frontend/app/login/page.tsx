@@ -66,13 +66,7 @@ export default function LoginPage() {
               {busy ? "جارٍ الدخول…" : "تسجيل الدخول"}
             </button>
           </form>
-          <div className="mt-4 rounded-lg border border-white/10 bg-white/5 p-3 text-[11px] leading-6 text-slate-400">
-            حسابات التهيئة التجريبية (تُغيَّر من متغيرات البيئة):
-            <br />
-            مدير: admin@ati.local / Admin#2026
-            <br />
-            عميل تجريبي: demo@ati.local / Demo#2026
-          </div>
+          
         </div>
       </div>
     </div>
